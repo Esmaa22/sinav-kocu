@@ -51,9 +51,15 @@ class AcikSet(BaseModel):
     sorular: list[AcikSoru]
 
 
+class SikKarari(BaseModel):
+    harf: Literal["A", "B", "C", "D"]
+    gerekce: str  # Karardan önce gelir: model önce düşünür, sonra karar verir.
+    dogru: bool
+
+
 class KorCevap(BaseModel):
     soru_no: int
-    secim: Literal["A", "B", "C", "D", "YOK"]
+    siklar: list[SikKarari]
 
 
 class KorCozum(BaseModel):

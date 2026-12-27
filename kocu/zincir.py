@@ -122,12 +122,17 @@ def kor_denetim(llm: LLM, sorular: list[Soru]) -> tuple[list[Soru], list[tuple[s
         for i, s in enumerate(sorular, 1)
     )
     sistem, kullanici = prompt("kor_coz", "ortak", kaynak=etiketle(sorular[0].kaynaklar), sorular=metin)
-    secimler = {c.soru_no: c.secim for c in llm.sor("4. Kör çözümle denetle", sistem, kullanici, KorCozum).cevaplar}
+    cozum = llm.sor("4. Kör çözümle denetle", sistem, kullanici, KorCozum)
+    dogrular = {c.soru_no: {s.harf for s in c.siklar if s.dogru} for c in cozum.cevaplar}
 
     gecen, elenen = [], []
     for i, soru in enumerate(sorular, 1):
-        if secimler.get(i) == HARFLER[soru.secenekler.index(soru.dogru_cevap)]:
+        anahtar = HARFLER[soru.secenekler.index(soru.dogru_cevap)]
+        bulunan = dogrular.get(i, set())
+        if bulunan == {anahtar}:
             gecen.append(soru)
+        elif anahtar in bulunan:
+            elenen.append((soru.metin, "Birden fazla doğru şık var"))
         else:
             elenen.append((soru.metin, "Kör çözümde cevap anahtarı doğrulanamadı"))
     return gecen, elenen

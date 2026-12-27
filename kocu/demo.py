@@ -41,7 +41,7 @@ class DemoLLM(LLM):
         for no, blok in re.findall(r"Soru (\d+): (.*?)(?=\n\nSoru |\n</sorular>)", kullanici, re.DOTALL):
             soru = next(s for s in self._veri["sorular"] if blok.startswith(s["soru"]))
             harf = re.search(rf"^([A-D])\) {re.escape(soru['dogru_cevap'])}$", blok, re.MULTILINE)
-            cevaplar.append({"soru_no": int(no), "secim": harf.group(1)})
+            cevaplar.append({"soru_no": int(no), "siklar": [{"harf": h, "gerekce": "", "dogru": h == harf.group(1)} for h in "ABCD"]})
         return {"cevaplar": cevaplar}
 
     def _aciklama(self, kullanici):
