@@ -131,3 +131,29 @@ def kor_denetim(llm: LLM, sorular: list[Soru]) -> tuple[list[Soru], list[tuple[s
         else:
             elenen.append((soru.metin, "Kör çözümde cevap anahtarı doğrulanamadı"))
     return gecen, elenen
+
+
+def cevabi_degerlendir(
+    llm: LLM, soru: Soru, cevap: str, surum: str = VARSAYILAN_SURUM
+) -> tuple[int, Degerlendirme | None]:
+    """Açık uçlu cevabı değerlendirir. Puanı model değil kod hesaplar."""
+    if not cevap.strip():
+        return 0, None
+    sistem, kullanici = prompt(
+        "degerlendir",
+        surum,
+        kaynak=etiketle([soru.kaynak]),
+        soru=soru.metin,
+        noktalar="\n".join(f"{i}. {n}" for i, n in enumerate(soru.beklenen_noktalar, 1)),
+        cevap=cevap,
+    )
+    sonuc = llm.sor("5. Cevabı değerlendir", sistem, kullanici, Degerlendirme)
+    return puanla(sonuc, len(soru.beklenen_noktalar)), sonuc
+
+
+def puanla(sonuc: Degerlendirme, nokta_sayisi: int) -> int:
+    kazanilan = sum({"var": 1, "kismen": 0.5, "yok": 0}[n.durum] for n in sonuc.noktalar[:nokta_sayisi])
+    puan = 100 * kazanilan / nokta_sayisi
+    if sonuc.yanlis_bilgi.strip():
+        puan -= YANLIS_BILGI_KESINTISI
+    return max(0, round(puan))
