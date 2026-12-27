@@ -157,3 +157,16 @@ def puanla(sonuc: Degerlendirme, nokta_sayisi: int) -> int:
     if sonuc.yanlis_bilgi.strip():
         puan -= YANLIS_BILGI_KESINTISI
     return max(0, round(puan))
+
+
+def yanlisi_acikla(llm: LLM, soru: Soru, cevap: str, surum: str = VARSAYILAN_SURUM) -> Aciklama:
+    sistem, kullanici = prompt(
+        "acikla",
+        surum,
+        kaynak=etiketle([soru.kaynak]),
+        soru=soru.metin,
+        dogru=soru.dogru_cevap,
+        cevap=cevap.strip() or "(boş bıraktı)",
+        yanilgi=soru.yanilgilar.get(cevap) or "(bilinmiyor)",
+    )
+    return llm.sor("6. Yanlışı açıkla", sistem, kullanici, Aciklama)
