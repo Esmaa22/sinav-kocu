@@ -75,6 +75,8 @@ class LLM:
 
 def _hata_metni(hata: Exception) -> str:
     kod = getattr(hata, "code", None)
+    if "Connect" in type(hata).__name__:
+        return "İnternet bağlantısı kurulamadı. Bağlantını kontrol edip tekrar dene."
     if kod in (401, 403) or "API key not valid" in str(hata):
         return "API anahtarı geçersiz ya da bu modele izni yok."
     if kod == 404:

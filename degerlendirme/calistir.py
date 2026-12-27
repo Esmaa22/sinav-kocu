@@ -4,11 +4,13 @@
   python -m degerlendirme.calistir                 # v1 ve v2, bir tekrar
   python -m degerlendirme.calistir --tekrar 3      # daha güvenilir
 
+Yarıda kesilirse aynı komut kaldığı yerden devam eder, hata veren senaryoları yeniden dener.
 Her çalıştırma degerlendirme/sonuclar/ altına iki dosya yazar:
 ham JSON (bütün promptlar ve cevaplar) ve okunabilir özet tablo (.md).
 """
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -40,7 +42,7 @@ class YavasLLM(LLM):
             try:
                 return super().sor(*girdi)
             except LLMHatasi as hata:
-                if deneme == 2 or not ("sınırına" in str(hata) or "yanıt vermiyor" in str(hata)):
+                if deneme == 2 or not ("sınırına" in str(hata) or "yanıt vermiyor" in str(hata) or "bağlantısı" in str(hata)):
                     raise
                 print("   sınır ya da servis hatası, 60 sn bekleniyor…")
                 time.sleep(60)
@@ -110,13 +112,17 @@ OLCUMLER = {"uretim": uretim_olc, "puanlama": puanlama_olc, "aciklama": aciklama
 BASLIKLAR = {"uretim": "Soru üretme", "puanlama": "Açık uçlu cevabı puanlama", "aciklama": "Yanlışı açıklama"}
 
 
-def calistir(llm, senaryolar, secilen_surumler, tekrar):
+def calistir(llm, senaryolar, secilen_surumler, tekrar, eski=(), kaydet=lambda kayitlar: None):
+    bitmis = {(k["senaryo"], k["surum"], k["tekrar"]): k for k in eski if k["gecti"] is not None}
     soru = sabit_soru(senaryolar["puanlama_sorusu"])
     kayitlar = []
     for t in range(1, tekrar + 1):
         for tur, olc in OLCUMLER.items():
             for s in senaryolar[tur]:
                 for surum in secilen_surumler:
+                    if (s["ad"], surum, t) in bitmis:
+                        kayitlar.append(bitmis.pop((s["ad"], surum, t)))
+                        continue
                     random.seed(f"{s['ad']}-{t}")  # Şık sırası iki sürümde aynı kurala göre karışsın.
                     kayit = {"tur": tur, "senaryo": s["ad"], "surum": surum, "tekrar": t}
                     llm.cagrilar = []
@@ -127,6 +133,7 @@ def calistir(llm, senaryolar, secilen_surumler, tekrar):
                         kayit |= {"gecti": None, "ayrinti": f"HATA: {hata}"}
                     kayit["cagrilar"] = [vars(c) for c in llm.cagrilar]
                     kayitlar.append(kayit)
+                    kaydet([*kayitlar, *bitmis.values()])
                     isaret = {True: "geçti", False: "kaldı", None: "hata"}[kayit["gecti"]]
                     print(f"[{t}] {s['ad']:24} {surum}  {isaret:6} {kayit['ayrinti']}")
     return kayitlar
@@ -166,6 +173,13 @@ def ozet_yaz(kayitlar, model, zaman, secilen):
     return "\n".join(satirlar) + "\n"
 
 
+def kosul_ozeti(ayar, model):
+    """Prompt, senaryo ya da ayar değiştiyse yarım kalan kayıtlar kullanılmasın."""
+    dosyalar = sorted([*KOK.glob("promptlar/**/*.md"), *KOK.glob("kocu/*.py"), KOK / "degerlendirme/senaryolar.json"])
+    metin = model + str(ayar.surum) + str(ayar.tekrar) + str(ayar.dene) + "".join(d.read_text(encoding="utf-8") for d in dosyalar)
+    return hashlib.sha256(metin.encode()).hexdigest()
+
+
 def main():
     ayar = argparse.ArgumentParser()
     ayar.add_argument("--surum", nargs="+", choices=surumler(), default=surumler())
@@ -185,15 +199,30 @@ def main():
     llm = YavasLLM(os.environ["GEMINI_API_KEY"])
     llm.bekle = ayar.bekle
     simdi = datetime.now()
-    kayitlar = calistir(llm, senaryolar, ayar.surum, ayar.tekrar)
-
     klasor = Path(__file__).parent / "sonuclar"
     klasor.mkdir(exist_ok=True)
+
+    yarim, kosul, eski = klasor / "yarim.tmp", kosul_ozeti(ayar, llm.model), []
+    if yarim.exists():
+        onceki = json.loads(yarim.read_text(encoding="utf-8"))
+        if onceki["kosul"] == kosul:
+            eski = onceki["kayitlar"]
+            print(f"Yarım kalan test bulundu, {len(eski)} kayıttan devam ediliyor.")
+
+    def kaydet(kayitlar):
+        yarim.write_text(json.dumps({"kosul": kosul, "kayitlar": kayitlar}, ensure_ascii=False), encoding="utf-8")
+
+    kayitlar = calistir(llm, senaryolar, ayar.surum, ayar.tekrar, eski, kaydet)
+    kaydet(kayitlar)
+    hatali = sum(k["gecti"] is None for k in kayitlar)
+    if hatali:
+        raise SystemExit(f"\n{hatali} senaryo bağlantı ya da servis hatası verdi. Aynı komutu yeniden çalıştır, yalnızca onlar denenecek.")
     ad = simdi.strftime("%Y-%m-%d_%H-%M") + ("_deneme" if ayar.dene else "")
     ham = {"model": llm.model, "zaman": simdi.isoformat(timespec="seconds"), "kayitlar": kayitlar}
     (klasor / f"{ad}.json").write_text(json.dumps(ham, ensure_ascii=False, indent=1), encoding="utf-8")
     ozet = ozet_yaz(kayitlar, llm.model, simdi.strftime("%d.%m.%Y %H:%M"), ayar.surum)
     (klasor / f"{ad}.md").write_text(ozet, encoding="utf-8")
+    yarim.unlink()
     print(f"\n{ozet}\nKaydedildi: degerlendirme/sonuclar/{ad}.md ve .json")
 
 
