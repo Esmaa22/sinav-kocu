@@ -1,0 +1,64 @@
+{
+  "konular": [
+    {"ad": "Pasif taşıma", "ozet": "Maddelerin ATP harcanmadan çok yoğundan az yoğuna geçişi.", "arama_kelimeleri": ["pasif", "difüzyon", "osmoz", "hipertonik"]},
+    {"ad": "Aktif taşıma", "ozet": "Maddelerin ATP harcanarak az yoğundan çok yoğuna taşınması.", "arama_kelimeleri": ["aktif", "ATP", "sodyum", "potasyum", "pompa"]}
+  ],
+  "sorular": [
+    {
+      "konu": "Pasif taşıma",
+      "alinti": "Kolaylaştırılmış difüzyonda ise madde taşıyıcı protein yardımıyla geçer, ama yine ATP harcanmaz.",
+      "soru": "Bir madde zardan taşıyıcı protein yardımıyla geçiyor ve hücre ATP harcamıyor. Bu geçiş hangisidir?",
+      "dogru_cevap": "Kolaylaştırılmış difüzyon",
+      "celdiriciler": [
+        {"metin": "Aktif taşıma", "yanilgi": "Taşıyıcı protein kullanılan her geçişi aktif taşıma sanıyor.", "neden": "Taşıyıcı protein görünce aktif taşımayı düşünmüşsün. Ayırt edici olan protein değil, ATP harcanıp harcanmadığı."},
+        {"metin": "Basit difüzyon", "yanilgi": "ATP harcanmayan her geçişi basit difüzyon sanıyor.", "neden": "ATP harcanmadığını doğru görmüşsün ama basit difüzyonda taşıyıcı protein bulunmaz."},
+        {"metin": "Ekzositoz", "yanilgi": "Kesecikle taşımayı taşıyıcı proteinle karıştırıyor.", "neden": "Ekzositozda taşıma proteinle değil kesecikle olur ve ATP harcanır."}
+      ],
+      "dogrusu": "Taşıyıcı protein iki yolda da görev alabilir. ATP harcanmıyorsa geçiş kolaylaştırılmış difüzyondur; glikozun alyuvara girişi böyledir.",
+      "kontrol_sorusu": "Aynı protein bu kez ATP harcayarak çalışsaydı geçişe ne ad verirdin?",
+      "kontrol_cevabi": "Aktif taşıma."
+    },
+    {
+      "konu": "Pasif taşıma",
+      "alinti": "Hipertonik ortama konan hayvan hücresi su kaybederek büzülür.",
+      "soru": "Bir alyuvar çok tuzlu suya konuyor. Hücreye ne olur?",
+      "dogru_cevap": "Su kaybeder ve büzülür",
+      "celdiriciler": [
+        {"metin": "Su alır ve şişer", "yanilgi": "Suyun geçiş yönünü ters biliyor.", "neden": "Suyun yönünü ters çevirmişsin. Su, çözünen maddenin az olduğu taraftan çok olduğu tarafa geçer; burada tuz dışarıda."},
+        {"metin": "Tuz alır ve patlar", "yanilgi": "Osmozda suyun değil çözünen maddenin geçtiğini sanıyor.", "neden": "Osmozda yer değiştiren tuz değil sudur."},
+        {"metin": "Hiç değişmeden kalır", "yanilgi": "Zarın suyu geçirmediğini sanıyor.", "neden": "Zarın suyu durdurduğunu varsaymışsın, oysa su seçici geçirgen zardan geçebilir."}
+      ],
+      "dogrusu": "Çok tuzlu su hücreye göre hipertoniktir. Su, çözünen maddenin çok olduğu dış ortama geçer ve hücre büzülür.",
+      "kontrol_sorusu": "Aynı alyuvar saf suya konsaydı su hangi yöne geçerdi?",
+      "kontrol_cevabi": "Hücrenin içine; hücre şişer ve patlayabilir."
+    },
+    {
+      "konu": "Aktif taşıma",
+      "alinti": "Pompa her döngüde üç sodyum iyonunu hücre dışına, iki potasyum iyonunu hücre içine taşır.",
+      "soru": "Sodyum-potasyum pompası bir döngüde iyonları nasıl taşır?",
+      "dogru_cevap": "3 sodyum dışarı, 2 potasyum içeri",
+      "celdiriciler": [
+        {"metin": "2 sodyum dışarı, 3 potasyum içeri", "yanilgi": "İyon sayılarını birbiriyle karıştırıyor.", "neden": "Yönleri doğru bilmişsin ama sayıları yer değiştirmişsin."},
+        {"metin": "3 sodyum içeri, 2 potasyum dışarı", "yanilgi": "Pompanın yönünü ters biliyor.", "neden": "Sayılar doğru, yönler ters. Pompa sodyumu dışarı atar."},
+        {"metin": "3 sodyum dışarı, 3 potasyum içeri", "yanilgi": "Taşınan yüklerin eşit olduğunu sanıyor.", "neden": "Sayılar eşit olsaydı pompa zarın iki yanında yük farkı oluşturmazdı."}
+      ],
+      "dogrusu": "Her döngüde üç artı yük dışarı çıkar, iki artı yük içeri girer. Bu eşitsizlik yük farkını doğurur ve sinir hücreleri bu farkı kullanır.",
+      "kontrol_sorusu": "Pompa bir döngü çalışınca hücre içinden kaç artı yük eksilmiş olur?",
+      "kontrol_cevabi": "Bir artı yük (üç çıkar, iki girer)."
+    },
+    {
+      "konu": "Aktif taşıma",
+      "alinti": "Aktif taşıma yalnızca canlı hücrelerde gerçekleşir.",
+      "soru": "ATP üretimi durmuş, ölmüş bir hücrenin zarında hangi olay görülemez?",
+      "dogru_cevap": "Aktif taşıma",
+      "celdiriciler": [
+        {"metin": "Osmoz", "yanilgi": "Su geçişinin ATP gerektirdiğini sanıyor.", "neden": "Osmoz için ATP gerektiğini düşünmüşsün, oysa osmoz pasif bir geçiştir."},
+        {"metin": "Basit difüzyon", "yanilgi": "Bütün taşımaların canlılık gerektirdiğini sanıyor.", "neden": "Difüzyon canlılık gerektirmez; cansız ortamda da görülür."},
+        {"metin": "Oksijen geçişi", "yanilgi": "Oksijenin aktif taşındığını sanıyor.", "neden": "Oksijen zardan basit difüzyonla geçer ve bunun için ATP gerekmez."}
+      ],
+      "dogrusu": "Aktif taşıma ATP ister, ATP'yi de canlı hücre üretir. Pasif taşıma ise cansız ortamda bile sürebilir.",
+      "kontrol_sorusu": "Ölü bir hücre saf suya konursa içine su girebilir mi, neden?",
+      "kontrol_cevabi": "Evet, osmoz pasif taşımadır ve ATP gerektirmez."
+    }
+  ]
+}
