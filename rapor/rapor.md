@@ -1,5 +1,8 @@
 # Sınav Koçu: Proje Raporu
 
+**Ad Soyad:** Esma Mutlu  
+**Okul Numarası:** 1306220051
+
 ## 1. Problem
 
 Öğrenci sınava çoğunlukla notunu tekrar okuyarak hazırlanır. Tekrar okumak konuyu tanıdık kılar ama öğrenciye neyi bilmediğini göstermez. Kendi notundan soru çözmek bunu gösterir, fakat iki engel vardır: hazır soru bankaları hocanın anlattığıyla birebir örtüşmez ve cevap anahtarı yanlışın nedenini söylemez.
